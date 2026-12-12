@@ -1,0 +1,17 @@
+﻿const fs = require('fs');
+const Papa = require('papaparse');
+const content = fs.readFileSync(process.argv[2], 'utf8');
+const r = Papa.parse(content, { header: true, skipEmptyLines: 'greedy' });
+console.log('rows', r.data.length, 'fields', r.meta.fields);
+const fields = r.meta.fields;
+const counts = {};
+for (const f of fields) counts[f] = r.data.filter(row => String(row[f]||'').trim()).length;
+console.log('non-empty counts', counts);
+const withPhone = r.data.filter(row => String(row['Agent Number']||'').trim());
+console.log('rows with Agent Number:', withPhone.length);
+withPhone.slice(0,5).forEach(row => console.log(JSON.stringify({name:row['Agent Name'],phone:row['Agent Number'],addr:row['Address'],broker:row['Broker Name']})));
+const withName = r.data.filter(row => String(row['Agent Name']||'').trim());
+console.log('rows with Agent Name:', withName.length);
+withName.slice(0,5).forEach(row => console.log(JSON.stringify({name:row['Agent Name'],phone:row['Agent Number']})));
+console.log('--- sample full row ---');
+console.log(JSON.stringify(r.data[0], null, 2));
